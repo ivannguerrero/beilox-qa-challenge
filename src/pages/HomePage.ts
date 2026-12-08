@@ -39,10 +39,27 @@ export class HomePage {
     await this.selectFromDropdown(this.destinationContainer, 'Ingresá hacia dónde viajás', destination);
   }
 
-  async selectDate(day: number): Promise<void> {
+  async selectDate(day: number): Promise<string> {
     await this.dateInput.click();
     await expect(this.calendar).toBeVisible();
-    await this.calendar.locator('.day.toMonth.valid', { hasText: new RegExp(`^${day}$`) }).first().click();
+
+    let availableDays = this.calendar.locator('.day.toMonth.valid');
+    if (!(await availableDays.count())) {
+      await this.calendar.locator('.next').first().click();
+      availableDays = this.calendar.locator('.day.toMonth.valid');
+      await expect(availableDays.first()).toBeVisible();
+    }
+
+    let selectedDay = availableDays.filter({ hasText: new RegExp(`^${day}$`) }).first();
+    if (!(await selectedDay.count())) {
+      selectedDay = availableDays.first();
+    }
+
+    const month = (await this.calendar.locator('.month-name .month-element').first().innerText()).slice(0, 3);
+    const selectedDayText = (await selectedDay.innerText()).trim();
+    await selectedDay.click();
+
+    return `${selectedDayText} ${month}`;
   }
 
   async clickSearch(): Promise<void> {
@@ -54,8 +71,8 @@ export class HomePage {
     await this.searchButton.click();
   }
 
-  resultDate(day: number, month: string): Locator {
-    return this.resultDates.filter({ hasText: new RegExp(`^${day} ${month}$`) });
+  resultDate(date: string): Locator {
+    return this.resultDates.filter({ hasText: new RegExp(`^${date}$`) });
   }
 
   private async selectFromDropdown(container: Locator, placeholder: string, value: string): Promise<void> {

@@ -36,7 +36,7 @@ The base URLs can be overridden with `BASE_URL` and `SWAPI_BASE_URL`. The Playwr
 
 The UI suite uses the live Central de Pasajes site as a reference. Its scenarios cover:
 
-- A valid Retiro → Ezeiza search, its results URL, and the exact `30 Oct` date element.
+- A valid Retiro → Ezeiza search, its results URL, and the selected travel date in the results.
 - A valid Lago Puelo → Retiro search with no services and the site's no-results message.
 - Required-field validation when searching without a destination or date.
 - Browser back navigation from results to the search form.

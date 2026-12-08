@@ -1,11 +1,12 @@
 import { test, expect } from '@fixtures/test.fixture';
 import type { HomePage } from '@pages/HomePage';
 
-async function searchRetiroToEzeiza(homePage: HomePage): Promise<void> {
+async function searchRetiroToEzeiza(homePage: HomePage): Promise<string> {
   await homePage.selectOrigin('Retiro');
   await homePage.selectDestination('Ezeiza');
-  await homePage.selectDate(30);
+  const selectedDate = await homePage.selectDate(30);
   await homePage.clickSearch();
+  return selectedDate;
 }
 
 test.describe('Central de Pasajes - Búsqueda de pasajes', () => {
@@ -14,10 +15,10 @@ test.describe('Central de Pasajes - Búsqueda de pasajes', () => {
   });
 
   test('búsqueda válida devuelve resultados', async ({ homePage, page }) => {
-    await searchRetiroToEzeiza(homePage);
+    const selectedDate = await searchRetiroToEzeiza(homePage);
 
     await expect(page).toHaveURL(/pasajes-micro/);
-    await expect(homePage.resultDate(30, 'Oct')).toHaveText('30 Oct');
+    await expect(homePage.resultDate(selectedDate)).toHaveText(selectedDate);
   });
 
   test('muestra un mensaje cuando no hay servicios para el viaje', async ({ homePage, page }) => {
